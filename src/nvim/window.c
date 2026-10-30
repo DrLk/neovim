@@ -1975,7 +1975,6 @@ static void win_exchange(int Prenum)
 
   win_enter(wp, true);
   redraw_later(curwin, UPD_NOT_VALID);
-  redraw_later(wp, UPD_NOT_VALID);
 }
 
 // rotate windows: if upwards true the second window becomes the first one
@@ -2636,7 +2635,7 @@ void close_windows(buf_T *buf, bool keep_curwin)
           }
           if (!win_close_othertab(wp, false, tp, false)) {
             // If closing the window fails give up, to avoid looping forever.
-            break;
+            goto theend;
           }
 
           // Start all over, the tab page may be closed and
@@ -3303,6 +3302,13 @@ bool win_close_othertab(win_T *win, int free_buf, tabpage_T *tp, bool force)
     if (h != tabline_height()) {
       win_new_screen_rows();
     }
+  }
+
+  if (ui_has(kUIMultigrid)) {
+    ui_call_win_close(win->w_grid_alloc.handle);
+  }
+  if (win->w_floating) {
+    ui_comp_remove_grid(&win->w_grid_alloc);
   }
 
   // About to free the window. Remember its final buffer for terminal_check_size/TabClosed,

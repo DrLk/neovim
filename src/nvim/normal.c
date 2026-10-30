@@ -3299,10 +3299,12 @@ static void nv_Zet(cmdarg_T *cap)
     do_cmdline_cmd("q!");
     break;
 
-  // "ZR": restart. With count, restart without checking for changes.
+  // "ZR": restart. With count, does not restore session/check for changes.
   case 'R':
-    if (cap->count0 >= 1) {
-      do_cmdline_cmd("restart +qall!");
+    if (cap->count0 >= 1 && cap->count0 <= 8) {
+      do_cmdline_cmd("restart!");
+    } else if (cap->count0 == 9) {
+      do_cmdline_cmd("restart! +qall!");
     } else {
       do_cmdline_cmd("restart");
     }

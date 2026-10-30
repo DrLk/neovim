@@ -2707,7 +2707,7 @@ static void update_search_stat(int dirc, pos_T *pos, pos_T *cursor_pos, searchst
     stat->cnt = cnt;
     stat->exact_match = exact_match;
     stat->incomplete = incomplete;
-    stat->last_maxcount = (int)p_msc;
+    stat->last_maxcount = last_maxcount;
     return;
   }
   last_maxcount = maxcount;
@@ -3570,6 +3570,18 @@ void get_substitute_pattern(SearchPattern *const pat)
 {
   memcpy(pat, &(spats[1]), sizeof(spats[1]));
   CLEAR_FIELD(pat->off);
+}
+
+/// Get timestamp of last search or substitute pattern
+Timestamp get_search_pattern_timestamp(bool substitute)
+{
+  return spats[substitute ? RE_SUBST : RE_SEARCH].timestamp;
+}
+
+/// Check whether last search or substitute pattern is cleared
+bool search_pattern_cleared(bool substitute)
+{
+  return spats[substitute ? RE_SUBST : RE_SEARCH].pat == NULL;
 }
 
 /// Set last search pattern
